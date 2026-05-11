@@ -44,7 +44,7 @@ switch(argumentos[0]) {
             const sub_arg = argumentos[1].split("/");
             // La cadena antes de la barra debe valer "products" y la cadena después de la barra debe ser el ID del producto
             if(sub_arg[0] == "products" && Number.isInteger(parseInt(sub_arg[1]))){
-                // Efectuamos la consulta para obtener todos los productos
+                // Efectuamos la consulta para obtener un solo producto
                 fetch(`${url_API}/${argumentos[1]}`, {method: "GET"})
                 .then(response => response.json())  // Convertimos la respuesta a formato JSON
                 .then(data => {
@@ -69,12 +69,48 @@ switch(argumentos[0]) {
         }
     break;
     case "POST":
-
-    break;
-    case "PUT":
-
+        // Verificamos que el argumento 1 valga products
+        if(argumentos[1] == "products"){
+            /* En este caso, habrá 3 argumentos adicionales, los cuales son el título, el precio y la categoría del producto.
+            Debemos verificar que estén esos argumentos */
+            const sub_arg = argumentos.slice(2, 5);  // Creamos un sub-array con los 3 argumentos adicionales
+            if(sub_arg.length == 3){
+                const [titulo, precio, categoria] = sub_arg;
+                /* Validamos los 3 argumentos antes de hacer la petición HTTP. El título y la categoría deben ser cadenas
+                (no números) mientras que el precio debe ser un número */
+                if(isNaN(titulo) && !isNaN(precio) && isNaN(categoria)){
+                    // Creamos un objeto con las propiedades del producto
+                    const producto = {title: titulo, price: precio, category: categoria};
+                    // Efectuamos la consulta HTTP para agregar un producto
+                    fetch(`${url_API}/${argumentos[1]}`, {
+                        method: "POST",
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(producto)  // Convertimos el producto a formato JSON
+                    })
+                    .then(response => response.json())  // Convertimos la respuesta a formato JSON
+                    .then(data => {
+                        // Mostramos en pantalla el producto agregado, el cual es retornado por la API si fue agregado exitosamente
+                        const {id, title, price, category} = data;
+                        console.log(`Producto con ID ${id} agregado exitosamente`);
+                        console.log(`Título: ${title}, Precio: ${price}, Categoría: ${category}`);
+                    })
+                    .catch(error => console.log("Error: ", error));
+                }
+                else {
+                    console.log("Error: el precio debe ser un número y el título y la categoría deben ser cadenas de texto");
+                }
+            }
+            else if(sub_arg.length < 3){
+                console.log("Error: Faltan argumentos (se debe ingresar título, precio y categoría, en ese orden)");
+            }
+        }
+        else {
+            console.log("Error: argumento erróneo");
+        }
     break;
     case "DELETE":
 
     break;
+    default:
+        console.log("Error: método HTTP incorrecto. Los métodos válidos son GET, POST y DELETE");
 }

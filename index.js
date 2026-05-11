@@ -109,7 +109,36 @@ switch(argumentos[0]) {
         }
     break;
     case "DELETE":
-
+        // Verificamos si el argumento pasado por consola contiene una barra /, la cual separa products del ID del producto a eliminar
+        if(argumentos[1].includes("/")){
+            // Si el argumento incluye una barra /, separamos las cadenas que están antes y después de la barra
+            const sub_arg = argumentos[1].split("/");
+            // La cadena antes de la barra debe valer "products" y la cadena después de la barra debe ser el ID del producto
+            if(sub_arg[0] == "products" && Number.isInteger(parseInt(sub_arg[1]))){
+                // Efectuamos la consulta para eliminar un producto
+                fetch(`${url_API}/${argumentos[1]}`, {method: "DELETE"})
+                .then(response => response.json())
+                .then(data => {
+                    // Mostramos en pantalla el producto agregado, el cual es retornado por la API si fue agregado exitosamente
+                    console.log(data);
+                    const {id, title, price, description, category, image, rating} = data;
+                    console.log(`Producto con ID ${id} eliminado exitosamente`);
+                    console.log(`- Título: ${title}`);
+                    console.log(`- Precio: ${price}`);
+                    console.log(`- Descripción: ${description}`);
+                    console.log(`- Categoría: ${category}`);
+                    console.log(`- Imagen: ${image}`);
+                    console.log(`- Rating: ${rating}`);                    
+                })
+                .catch(error => console.log("Error: ", error));
+            }
+            else {
+                console.log("Error: ID incorrecto y/o argumento erróneo");
+            }
+        }
+        else {
+            console.log("Error: Argumento erróneo");
+        }
     break;
     default:
         console.log("Error: método HTTP incorrecto. Los métodos válidos son GET, POST y DELETE");

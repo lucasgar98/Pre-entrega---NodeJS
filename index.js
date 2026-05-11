@@ -4,7 +4,7 @@ const url_API = "https://fakestoreapi.com/";
 // Obtenemos los argumentos pasados por consola, ignorando los primeros dos
 const argumentos = process.argv.slice(2);
 // Creamos una array con los métodos válidos de una consulta HTTP
-const metodos_validos = ["GET", "POST", "PUT", "DELETE"];
+const metodos_validos = ["GET", "POST", "DELETE"];
 
 /* Los comandos válidos para la lógica de gestión de productos son:
     - npm run start GET products -> devuelve la lista completa de productos
@@ -17,19 +17,55 @@ const metodos_validos = ["GET", "POST", "PUT", "DELETE"];
 switch(argumentos[0]) {
     case "GET":
         // Verificamos si se desean obtener todos los productos o un producto específico
-        /* Si la cantidad de argumentos es igual a 3, quiere decir que se pasó el ID del producto,
-        por ende obtenemos un único producto */
-        try {
-            if(argumentos.length == 3) {
-                const [metodo, nombre, id] = argumentos;
-                fetch(url_API, {
-                    method: "GET",
-                    headers: 
+        if(argumentos[1] == "products"){
+            // Efectuamos la consulta para obtener todos los productos
+            fetch(`${url_API}/${argumentos[1]}`, {method: "GET"})
+            .then(response => response.json())  // Convertimos la respuesta a formato JSON
+            .then(data => {
+                // Mostramos en pantalla la lista de productos, para lo cual recorremos el array de objetos devuelto por FakeStore
+                console.log("------------ LISTA DE PRODUCTOS ------------");
+                data.forEach(producto => {
+                    // Usamos el operador de desestructurado para extraer las propiedades del producto
+                    const {id, title, price, description, category, image, rating} = producto;
+                    // Mostramos las propiedades del producto
+                    console.log(`------------ Producto con ID ${id} ------------`);
+                    console.log(`- Título: ${title}`);
+                    console.log(`- Precio: ${price}`);
+                    console.log(`- Descripción: ${description}`);
+                    console.log(`- Categoría: ${category}`);
+                    console.log(`- Imagen: ${image}`);
+                    console.log(`- Rating: ${rating}`);
+                });
+            })
+            .catch(error => console.log("Error:", error));
+        }
+        else if(argumentos[1].includes("/")){
+            // Si el argumento incluye una barra /, separamos las cadenas que están antes y después de la barra
+            const sub_arg = argumentos[1].split("/");
+            // La cadena antes de la barra debe valer "products" y la cadena después de la barra debe ser el ID del producto
+            if(sub_arg[0] == "products" && Number.isInteger(parseInt(sub_arg[1]))){
+                // Efectuamos la consulta para obtener todos los productos
+                fetch(`${url_API}/${argumentos[1]}`, {method: "GET"})
+                .then(response => response.json())  // Convertimos la respuesta a formato JSON
+                .then(data => {
+                    // Mostramos en pantalla el producto devuelto por la API de FakeStore, para lo cual primero separamos las propiedades
+                    const {id, title, price, description, category, image, rating} = data;
+                    console.log(`------------ Producto con ID ${id} ------------`);
+                    console.log(`- Título: ${title}`);
+                    console.log(`- Precio: ${price}`);
+                    console.log(`- Descripción: ${description}`);
+                    console.log(`- Categoría: ${category}`);
+                    console.log(`- Imagen: ${image}`);
+                    console.log(`- Rating: ${rating}`);
                 })
+                .catch(error => console.log("Error: ", error));
+            }
+            else {
+                console.log("Error: ID incorrecto y/o argumento erróneo");
             }
         }
-        catch {
-            
+        else {
+            console.log("Error: Argumento erróneo");
         }
     break;
     case "POST":
